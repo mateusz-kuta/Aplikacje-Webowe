@@ -1,0 +1,9 @@
+{
+    "name": "lab4-ksiegarnia",
+    "private": true,
+    "workspaces": ["books-service", "orders-service", "users-service"],
+    "scripts": {
+        "start": "concurrently -n books,orders,users \"npm start -w books-service\" \"npm start -w orders-service\" \"npm start -w users-service\""
+    },
+    "devDependencies": { "concurrently": "^9.1.0" }
+}

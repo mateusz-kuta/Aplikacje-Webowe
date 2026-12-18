@@ -1,0 +1,68 @@
+### 1. Rejestracja (drugi raz zwróci 409)
+POST http://localhost:3003/api/register
+Content-Type: application/json
+
+{ "email": "jan@example.com", "password": "test1234" }
+
+### 2. Logowanie (zapisuje token)
+POST http://localhost:3003/api/login
+Content-Type: application/json
+
+{ "email": "jan@example.com", "password": "test1234" }
+
+> {% client.global.set("token", response.body.token); %}
+
+### 3. Dodanie książki bez tokenu (401)
+POST http://localhost:3001/api/books
+Content-Type: application/json
+
+{ "title": "X", "author": "Y", "year": 2000 }
+
+### 4. Dodanie książki (zapisuje jej id)
+POST http://localhost:3001/api/books
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Lalka", "author": "Bolesław Prus", "year": 1890 }
+
+> {% client.global.set("bookId", response.body.id); %}
+
+### 5. Lista książek
+GET http://localhost:3001/api/books
+
+### 6. Jedna książka
+GET http://localhost:3001/api/books/{{bookId}}
+
+### 7. Dodanie zamówienia (zapisuje jego id)
+POST http://localhost:3002/api/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "userId": 1, "bookId": {{bookId}}, "quantity": 2 }
+
+> {% client.global.set("orderId", response.body.id); %}
+
+### 8. Zamówienie nieistniejącej książki (404)
+POST http://localhost:3002/api/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "userId": 1, "bookId": 9999, "quantity": 1 }
+
+### 9. Zmiana ilości
+PATCH http://localhost:3002/api/orders/{{orderId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "quantity": 5 }
+
+### 10. Zamówienia użytkownika
+GET http://localhost:3002/api/orders/1
+
+### 11. Usunięcie zamówienia
+DELETE http://localhost:3002/api/orders/{{orderId}}
+Authorization: Bearer {{token}}
+
+### 12. Usunięcie książki
+DELETE http://localhost:3001/api/books/{{bookId}}
+Authorization: Bearer {{token}}
